@@ -1,0 +1,804 @@
+:root {
+    --bg-pink: #fce4ec;
+    --bg-beige: #f5f5dc;
+    --bg-lavender: #f3e5f5;
+    --bg-white: #fafafa;
+    --bg-midnight: #0b1022;
+    --accent-pink: #ff80ab;
+    --accent-gold: #ffd700;
+    --text-primary: #4a4a4a;
+    --text-secondary: #7a7a7a;
+    --glass-bg: rgba(255, 255, 255, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.6);
+    --font-serif: 'Playfair Display',
+        serif;
+    --font-sans: 'Inter',
+        sans-serif;
+    --font-mono: 'Courier New',
+        Courier,
+        monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-sans);
+    color: var(--text-primary);
+    background-color: var(--bg-white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    cursor: none;
+    /* Hide default for custom cursor */
+}
+
+/* Custom Cursor */
+.cursor-heart {
+    position: fixed;
+    width: 25px;
+    height: 25px;
+    background: var(--accent-pink);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10000;
+    mix-blend-mode: multiply;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s ease, height 0.3s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cursor-heart::after {
+    content: '❤️';
+    font-size: 14px;
+}
+
+/* Love Trail Words */
+.trail-word {
+    position: fixed;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--accent-pink);
+    pointer-events: none;
+    z-index: 9999;
+    animation: floatFade 2s ease-out forwards;
+    white-space: nowrap;
+    text-shadow: 0 0 5px rgba(255, 128, 171, 0.3);
+}
+
+@keyframes floatFade {
+    0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translate(20px, -50px) scale(1.2);
+        opacity: 0;
+    }
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+#bg-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+}
+
+#bg-back,
+#bg-front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 1.5s ease-in-out;
+}
+
+#bg-back {
+    z-index: -3;
+}
+
+#bg-front {
+    z-index: -2;
+}
+
+#transition-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10000;
+    transition: opacity 0.5s ease;
+}
+
+#transition-overlay.flash {
+    opacity: 0.3;
+}
+
+#scene-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.scene {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease, transform 1s ease;
+    padding: 2rem;
+    text-align: center;
+}
+
+.scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.scene.exit {
+    opacity: 0;
+    transform: translateY(-20px);
+}
+
+h1 {
+    font-family: var(--font-serif);
+    font-size: 2.8rem;
+    font-weight: 400;
+    margin-bottom: 2rem;
+    line-height: 1.2;
+    background: linear-gradient(90deg, #333, var(--accent-pink), #333);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 8s linear infinite;
+    letter-spacing: -0.02em;
+}
+
+@keyframes shimmer {
+    to {
+        background-position: 200% center;
+    }
+}
+
+p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+}
+
+button {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 500;
+    padding: 0.8rem 2rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 50px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+button:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+/* Glass Cards */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 8px 32px rgba(255, 128, 171, 0.1);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+}
+
+.glass-card:hover {
+    box-shadow: 0 8px 40px rgba(255, 128, 171, 0.3);
+}
+
+/* Specific Scene Styles */
+.intro-btn {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(255, 128, 171, 0.2);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+}
+
+/* Polaroid Stack Scene */
+.polaroid-stack {
+    position: relative;
+    width: 320px;
+    height: 400px;
+    margin-top: 2rem;
+}
+
+.polaroid {
+    position: absolute;
+    width: 300px;
+    height: 360px;
+    background: white;
+    padding: 15px 15px 60px 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transform-origin: center;
+    cursor: pointer;
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.8s ease;
+    border: 1px solid #ddd;
+    user-select: none;
+}
+
+.polaroid .img-container {
+    width: 100%;
+    height: 100%;
+    background: #f9f9f9;
+    overflow: hidden;
+    position: relative;
+}
+
+.polaroid .img-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.polaroid .caption {
+    position: absolute;
+    bottom: 15px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: #555;
+}
+
+/* Soft Future Scene */
+.future-path {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    height: 200px;
+    margin: 2rem 0;
+}
+
+.curve-svg {
+    width: 100%;
+    height: 100%;
+}
+
+.future-path path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: drawPath 3s ease-out forwards;
+}
+
+@keyframes drawPath {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.glowing-dot {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: var(--accent-pink);
+    border-radius: 50%;
+    cursor: pointer;
+    filter: blur(2px);
+    transition: all 0.3s ease;
+}
+
+.glowing-dot:hover {
+    filter: blur(0);
+    transform: scale(1.5);
+    box-shadow: 0 0 20px var(--accent-pink);
+}
+
+.dot-label {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 0.4rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.glowing-dot:hover+.dot-label {
+    opacity: 1;
+}
+
+/* Question Scene */
+.btn-group {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.no-btn {
+    position: relative;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: var(--bg-white);
+    border-color: #ffcccc;
+    z-index: 999;
+}
+
+/* Starry Night Scene */
+.starry-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-midnight);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+h1.starry-h1 {
+    background: linear-gradient(90deg, #fff, var(--accent-gold), #fff);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 0 5px white;
+    animation: twinkle 3s infinite ease-in-out;
+}
+
+@keyframes twinkle {
+
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+#constellation-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Poetry Scene */
+.poetry-container {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 2;
+    color: var(--text-primary);
+    max-width: 600px;
+    text-align: left;
+    height: 300px;
+    /* Give it space */
+}
+
+.typewriter-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.5rem;
+    background: var(--accent-pink);
+    margin-left: 2px;
+    animation: blink 1s infinite step-end;
+    vertical-align: middle;
+}
+
+@keyframes blink {
+
+    from,
+    to {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 1.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Flower Petals */
+.petal {
+    position: fixed;
+    top: -10%;
+    pointer-events: none;
+    z-index: 0;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(0) rotate(0deg) translateX(0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: translateY(110vh) rotate(720deg) translateX(100px);
+        opacity: 0;
+    }
+}
+
+.sparkle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: white;
+    pointer-events: none;
+    animation: sparkle-anim 1s linear forwards;
+}
+
+@keyframes sparkle-anim {
+    0% {
+        transform: scale(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(2);
+        opacity: 0;
+    }
+}
+
+/* Letter Card & Envelope */
+.envelope-wrapper {
+    position: relative;
+    width: 400px;
+    height: 260px;
+    margin: 350px auto 0 auto;
+    /* Enough space for card to pop up */
+    cursor: pointer;
+    perspective: 1000px;
+}
+
+/* Base of the envelope */
+.envelope-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #fdf2f2;
+    z-index: 1;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.08);
+}
+
+.letter-card {
+    width: 340px;
+    height: 400px;
+    background: white;
+    position: absolute;
+    top: 20px;
+    /* Start inside the envelope frame */
+    left: 30px;
+    z-index: 2;
+    /* Behind front and flap */
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.02);
+    border: 1px solid #f9f9f9;
+}
+
+.envelope-wrapper.open .letter-card {
+    transform: translateY(-380px) scale(1.05);
+    /* Slide all the way out */
+    z-index: 6;
+    /* Move to front after pop */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+}
+
+.envelope-front {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 3;
+    border-left: 200px solid #ffffff;
+    border-right: 200px solid #ffffff;
+    border-top: 130px solid transparent;
+    border-bottom: 130px solid #ffffff;
+    filter: drop-shadow(0 -5px 10px rgba(0, 0, 0, 0.03));
+}
+
+.flap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 4;
+    border-left: 200px solid transparent;
+    border-right: 200px solid transparent;
+    border-top: 140px solid #ffffff;
+    /* Slightly larger to cover well */
+    transform-origin: top;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.envelope-wrapper.open .flap {
+    transform: rotateX(160deg);
+    z-index: 1;
+    /* Hide behind back when open */
+}
+
+/* Ensure no text leak when closed - we can use clip-path on the wrapper or just position the card lower */
+.envelope-wrapper {
+    overflow: hidden;
+    transition: overflow 0s 0.3s;
+}
+
+.envelope-wrapper.open {
+    overflow: visible;
+}
+
+.letter-card::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    border: 1px solid #fce4ec;
+    pointer-events: none;
+}
+
+.letter-text {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #555;
+}
+
+.letter-footer {
+    margin-top: 1.5rem;
+    font-family: var(--font-serif);
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.stamp {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 35px;
+    height: 35px;
+    background: var(--bg-pink);
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1rem;
+    border: 2px dashed #ff80ab;
+}
+
+/* Mobile Responsiveness */
+@media screen and (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    p {
+        font-size: 1rem;
+        padding: 0 1rem;
+    }
+
+    button {
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .polaroid-stack {
+        width: 260px;
+        height: 320px;
+    }
+
+    .polaroid {
+        width: 240px;
+        height: 300px;
+        padding: 10px 10px 50px 10px;
+    }
+
+    .polaroid .caption {
+        font-size: 0.9rem;
+        bottom: 10px;
+    }
+
+    /* Poetry Mobile */
+    .poetry-container {
+        font-size: 1.1rem;
+        height: auto;
+        min-height: 250px;
+        max-width: 90%;
+        padding: 1rem;
+    }
+
+    .envelope-wrapper {
+        width: 300px;
+        height: 200px;
+        margin: 200px auto 0 auto;
+    }
+
+    .envelope-front::after {
+        border-left-width: 150px;
+        border-right-width: 150px;
+        border-bottom-width: 100px;
+    }
+
+    .flap {
+        border-left-width: 150px;
+        border-right-width: 150px;
+        border-top-width: 105px;
+    }
+
+    .letter-card {
+        width: 280px;
+        height: 320px;
+        left: 10px;
+        padding: 1rem;
+    }
+
+    .envelope-wrapper.open .letter-card {
+        transform: translateY(-280px) scale(1);
+    }
+
+    .letter-text {
+        font-size: 0.9rem;
+    }
+
+    .cursor-heart {
+        display: none;
+        /* Hide custom cursor on mobile */
+    }
+
+    body {
+        cursor: auto;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .polaroid-stack {
+        width: 220px;
+        height: 280px;
+    }
+
+    .polaroid {
+        width: 200px;
+        height: 260px;
+    }
+
+    .envelope-wrapper {
+        width: 260px;
+        height: 180px;
+        margin: 180px auto 0 auto;
+    }
+
+    .envelope-front::after {
+        border-left-width: 130px;
+        border-right-width: 130px;
+        border-bottom-width: 90px;
+    }
+
+    .flap {
+        border-left-width: 130px;
+        border-right-width: 130px;
+        border-top-width: 95px;
+    }
+
+    .letter-card {
+        width: 240px;
+        height: 300px;
+        left: 10px;
+    }
+
+    .envelope-wrapper.open .letter-card {
+        transform: translateY(-260px) scale(1);
+    }
+}
